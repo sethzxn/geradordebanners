@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerador de banners</title>
+<meta name="claude:search" content="Gerador de banners para canais do Discord em estilo de cartaz de mangá. A pessoa escolhe um modelo, envia a imagem do personagem, que é recortada sozinha, escreve o nome do canal, muda letra e cores e baixa o PNG. Fundo preto com a prévia grande no topo e controles embaixo. Também: criador de banner, banner maker, capa de canal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@450;600;800&display=swap">
+<style>
+@font-face{font-family:Russo;src:url(fontes/russo-one.woff2)}
+:root{color-scheme:dark;--bg:#131113;--pl:#211e21;--li:#3b363b;--ink:#f1ebe0;--mut:#b3aaa6;--ac:#ce1420;--aci:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Russo,Archivo,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button,.bt{min-height:44px;padding:9px 16px;background:var(--pl);border:2px solid var(--li);border-radius:3px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,.bt:hover{border-color:var(--ink)}
+button[disabled]{opacity:.45;cursor:default}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:800}
+[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="icon" href="mini/eventos.webp">
+</head>
+<body>
+<style>
+body{min-height:100dvh}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px max(16px,calc((100vw - 1240px)/2));flex-wrap:wrap}
+h1{font-size:21px}
+.ac{display:flex;gap:8px}
+.palco{background:#000;border-block:3px solid var(--ac)}
+.palco div{position:relative;width:min(100%,1240px,130dvh);margin:auto;aspect-ratio:5/2}
+#previa{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#previa:active{cursor:grabbing}
+#aviso{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);margin:0;background:#000d;padding:7px 12px;font-size:14px;font-weight:600;border-radius:3px}
+.topo{position:sticky;top:0;z-index:5;background:var(--bg)}
+nav{display:flex;overflow-x:auto;padding:0 max(16px,calc((100vw - 1240px)/2));border-bottom:2px solid var(--li);scrollbar-width:none}
+nav button{flex:none;background:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:12px 18px 9px;color:var(--mut);font-size:16px}
+nav button:hover{color:var(--ink)}
+nav [aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+@media(max-height:560px){.topo{position:static}}
+@media(max-width:560px){nav{padding:0}nav button{padding-inline:9px;font-size:14px}.ac button{padding-inline:12px}}
+</style>
+<header><h1>Gerador de banners</h1><div class="ac"><button id="desfaz" disabled>Desfazer</button><button id="baixar" class="pri">Baixar</button></div></header>
+<div class="topo">
+<div class="palco"><div><canvas id="previa" width="1600" height="640" tabindex="0" role="img" aria-label="Prévia do banner. Arraste ou use as setas para mover o personagem."></canvas><p id="aviso" role="status">Carregando o modelo…</p></div></div>
+<nav role="tablist" aria-label="Partes do banner"><button role="tab" id="t-modelo" aria-controls="p-modelo">Modelo</button><button role="tab" id="t-pessoa" aria-controls="p-pessoa">Personagem</button><button role="tab" id="t-texto" aria-controls="p-texto">Texto</button><button role="tab" id="t-cor" aria-controls="p-cor">Cores</button><button role="tab" id="t-atrib" aria-controls="p-atrib">Atributos</button></nav>
+</div>
+<style>
+main{max-width:1240px;margin:auto;padding:22px 16px 60px}
+h2{font-size:18px;margin:0 0 12px}
+.nota{color:var(--mut);font-size:14px;margin:0}
+.mod{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:26px}
+.mod button{display:block;padding:0 0 7px;font-size:15px;overflow:hidden}
+.mod img{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;margin-bottom:6px;background:#000}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;align-items:start}
+.pilha{display:grid;gap:14px}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr);gap:28px}}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+input[type=text],input[type=number]{width:100%;min-height:44px;padding:8px 11px;background:var(--pl);border:2px solid var(--li);border-radius:3px;font-size:16px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ac);margin:0}
+input[type=color]{width:54px;height:44px;padding:3px;background:var(--pl);border:2px solid var(--li);border-radius:3px;cursor:pointer;flex:none}
+.li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.ck input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);flex:none}
+details{border-top:2px solid var(--li);padding-top:4px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::before{content:"+";font-size:20px;width:14px}
+[open]>summary::before{content:"−"}
+details>div{padding-top:6px}
+progress{width:100%;height:12px;accent-color:var(--ac)}
+</style>
+<main>
+<section role="tabpanel" id="p-modelo" aria-labelledby="t-modelo"><h2>Cartaz de mangá</h2><div class="mod" id="m1"></div><h2>Colorido</h2><div class="mod" id="m2" style="margin:0"></div></section>
+<style>
+.pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pastas button,.fotos button{padding:0;display:block;overflow:hidden;position:relative}
+.pastas img,.fotos img,.vazia{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:top;background:#4a444a}
+.pastas b{display:block;padding:6px 4px 7px;font-size:14px;line-height:1.2}
+.pastas i{position:absolute;right:5px;top:5px;background:var(--bg);font:600 13px/1 Archivo,sans-serif;padding:5px 7px;border-radius:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.fotos div{display:grid;gap:6px;align-content:start}
+.fotos div>button:first-child{width:100%}
+.fotos .m{min-height:44px;padding:6px;font-size:14px}
+.solta{border:2px dashed var(--mut);background:none;min-height:76px;width:100%}
+.solta.em{border-color:var(--ac);background:var(--pl)}
+.cab{display:flex;gap:12px;align-items:center;margin-bottom:12px}.cab h2{margin:0}
+</style>
+<section role="tabpanel" id="p-pessoa" aria-labelledby="t-pessoa" class="duo">
+<div class="pilha"><div class="cab" style="margin:0"><button id="voltaCat" hidden>Voltar</button><h2 id="tCat">Catálogo</h2></div>
+<button class="solta" id="escolhe"></button><input type="file" id="arquivo" accept="image/*" multiple class="sr" tabindex="-1" aria-label="Imagens do personagem">
+<div id="carga" hidden><p class="nota" id="cargaTxt"></p><progress id="barra" max="1"></progress></div>
+<div id="cat"></div>
+<div id="guardar" class="pilha" hidden><label for="quem">Guardar esta imagem no catálogo como<input type="text" id="quem" list="nomes" maxlength="30" autocomplete="off" placeholder="Nome do personagem"></label><datalist id="nomes"></datalist><div class="li"><button id="guarda" class="pri">Guardar</button></div></div>
+<p class="nota" id="ondeFica"></p></div>
+<div class="pilha"><h2 style="margin:0">No banner</h2>
+<label for="ph">Tamanho<input type="range" id="ph" min="260" max="1500" step="2"></label>
+<div class="li"><button id="espelha">Espelhar</button><button id="lado">Trocar de lado</button><button id="retoca">Retocar recorte</button></div>
+<div class="li" role="group" aria-label="Acabamento"><button id="mTinta">Tinta de mangá</button><button id="mCores">Cores originais</button></div>
+<details><summary>Ajustes finos</summary><div class="pilha"><label for="luz">Luz<input type="range" id="luz" min="-0.3" max="0.3" step="0.01"></label><label for="contraste">Contraste<input type="range" id="contraste" min="-0.4" max="1" step="0.02"></label><label for="bo">Contorno<input type="range" id="bo" min="0" max="2" step="0.05"></label></div></details></div>
+</section>
+<style>
+.letras{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.letras button{min-height:62px;padding:4px 10px;font-size:27px;font-weight:400;line-height:1.1;overflow:hidden;white-space:nowrap;display:block;text-overflow:clip}
+</style>
+<section role="tabpanel" id="p-texto" aria-labelledby="t-texto" class="duo">
+<div class="pilha"><label for="texto">Nome do canal<input type="text" id="texto" maxlength="18" autocomplete="off"></label><div class="letras" id="letra" role="group" aria-label="Letra do nome"></div>
+<div id="blocoNovo" class="pilha" style="margin-top:12px"><label for="texto2">Segunda linha<input type="text" id="texto2" maxlength="18" autocomplete="off" placeholder="Opcional"></label><div class="letras" id="letra2" role="group" aria-label="Letra da segunda linha"></div><label for="frase">Frase pequena em cima<input type="text" id="frase" maxlength="34" autocomplete="off" placeholder="Opcional"></label></div></div>
+<div class="pilha"><h2 style="margin:0">Posição do título</h2><label for="tz">Tamanho<input type="range" id="tz" min="0.6" max="1.25" step="0.01"></label><label for="tx">Esquerda e direita<input type="range" id="tx" min="-300" max="500" step="2"></label><label for="ty">Cima e baixo<input type="range" id="ty" min="-220" max="220" step="2"></label><label for="tr">Inclinação<input type="range" id="tr" min="-12" max="12" step="0.5"></label></div>
+</section>
+<section role="tabpanel" id="p-cor" aria-labelledby="t-cor" class="duo">
+<div class="pilha"><h2 style="margin:0">Cores do modelo</h2><div id="cores" class="pilha" style="gap:9px"></div><div id="extras"><label class="ck" id="ckLeao"><input type="checkbox" id="leao">Leão atrás do personagem</label><label class="ck" id="ckFant"><input type="checkbox" id="fantasma">Cópia fantasma atrás</label></div><div class="li"><button id="embaralha">Embaralhar formas</button><button id="original">Voltar ao modelo original</button></div></div>
+<div class="pilha"><div id="blocoReal" class="pilha" style="gap:9px"><h2 style="margin:0">Cores do personagem</h2><p class="nota">Só estas ficam coloridas; o resto vira preto e branco.</p><div id="reais" class="pilha" style="gap:8px"></div><button id="gotas" aria-pressed="false">Conta-gotas</button></div>
+<h2 style="margin:8px 0 0">Barra do embed</h2><div class="li"><button id="cbarra">Copiar cor</button><span id="barraCor"></span></div></div>
+</section>
+<style>.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 26px;margin-top:14px}.st div{display:grid;grid-template-columns:1fr 90px;gap:8px}</style>
+<section role="tabpanel" id="p-atrib" aria-labelledby="t-atrib"><h2>Atributos do hexágono</h2><p class="nota">Nome com até 4 letras e nota de 40 a 100. As duas maiores, a partir de 80, ganham a cor do time rival.</p><div class="st" id="stats"></div></section>
+</main>
+<style>
+dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:16px;width:min(940px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border-radius:3px}
+dialog::backdrop{background:#000c}
+#mesa{display:block;margin:12px auto;max-width:100%;max-height:58dvh;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#8b8b8b 0 25%,#b5b5b5 0 50%) 0 0/22px 22px}
+#pronta{display:block;width:100%}
+</style>
+<dialog id="dRet" aria-labelledby="hRet"><h2 id="hRet">Retocar recorte</h2><canvas id="mesa"></canvas><div class="li"><button id="apaga" aria-pressed="true">Apagar</button><button id="volta" aria-pressed="false">Trazer de volta</button><button id="rDesf">Desfazer</button></div><label for="pincel" style="margin:10px 0">Tamanho do pincel<input type="range" id="pincel" min="4" max="140" value="36"></label><div class="li"><button class="pri" id="rOk">Usar recorte</button><button id="rCanc">Cancelar</button></div></dialog>
+<dialog id="dBaixa" aria-labelledby="hBx" style="width:min(420px,calc(100vw - 20px))"><h2 id="hBx">Baixar banner</h2><div class="pilha"><button id="baixar2" class="pri">HD, 3200×1280</button><button id="baixar1">Normal, 1600×640</button><button id="bxFecha">Cancelar</button></div></dialog>
+<dialog id="dPronta" aria-labelledby="hPr"><h2 id="hPr">Banner pronto</h2><p class="nota" style="margin:8px 0">Clique com o botão direito, ou segure no celular, e escolha salvar a imagem.</p><img id="pronta" alt="Banner pronto"><div class="li" style="margin-top:12px"><button id="prFecha">Fechar</button></div></dialog>
+<script src="motor.js"></script>
+<script src="modelos.js"></script>
+<script src="catalogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
