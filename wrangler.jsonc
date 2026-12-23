@@ -1,0 +1,8 @@
+{
+  // Nome do projeto no Cloudflare. Precisa ser IGUAL ao nome no painel.
+  "name": "geradordebanners",
+  "compatibility_date": "2025-09-01",
+
+  // Site estático: não usa banco, bot nem variáveis.
+  "assets": { "directory": "./public" }
+}
