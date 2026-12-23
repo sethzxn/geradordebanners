@@ -13,16 +13,11 @@ As imagens que você adiciona ao catálogo ficam salvas só no navegador em que 
 
 Se o nome do arquivo tiver o nome do personagem (`kunigami-3.png`), ele vai para a pasta certa sozinho.
 
-## Publicar no Cloudflare
+## Site
 
-Igual ao `astralsite`: Workers & Pages → Create → Import a repository → escolha este repositório.
+https://sethzxn.github.io/geradordebanners/
 
-- Build command: vazio
-- Deploy command: `npx wrangler deploy`
-
-Não precisa de banco nem de variáveis. Depois disso, todo envio para o GitHub atualiza o site.
-
-O repositório é privado, mas o endereço do Cloudflare abre para qualquer pessoa que tenha o link. O arquivo `public/_headers` pede para o Google não listar o site.
+Publicado pelo GitHub Pages (branch `main`, pasta raiz). Todo envio para o GitHub atualiza o site em alguns minutos.
 
 ## Pastas
 
