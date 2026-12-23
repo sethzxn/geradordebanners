@@ -7,7 +7,8 @@ const GENTE = {
   hiori: Z('Hiori', 'Hiori', [{ h: 197, s: .5, tol: 13, cor: '#4FD3F2' }, { h: 226, s: .75, tol: 16, cor: '#2D5BD0' }]), ego: Z('Ego', 'Ego', [{ h: 14, s: .95, tol: 14, cor: '#FF7A5C' }, { h: 226, s: .75, tol: 22, cor: '#FFD447' }]), anri: Z('Anri', 'Anri', [{ h: 353, s: 1, tol: 14, cor: '#CE1420' }]),
   kaiser: Z('Kaiser', 'Kaiser'), reo: Z('Reo', 'Reo'), nagi: Z('Nagi', 'Nagi'), bachira: Z('Bachira', 'Bachira'), rin: Z('Rin', 'Rin'), sae: Z('Sae', 'Sae'), chigiri: Z('Chigiri', 'Chigiri'),
 };
-const NOMES = ['Isagi', 'Bachira', 'Chigiri', 'Kunigami', 'Nagi', 'Reo', 'Barou', 'Rin', 'Sae', 'Kaiser', 'Ness', 'Shidou', 'Karasu', 'Otoya', 'Yukimiya', 'Hiori', 'Gagamaru', 'Niko', 'Aryu', 'Tokimitsu', 'Raichi', 'Igaguri', 'Naruhaya', 'Nanase', 'Zantetsu', 'Kurona', 'Kiyora', 'Lorenzo', 'Loki', 'Noa', 'Aiku', 'Sendou', 'Ego', 'Anri'];
+const NOMES = ['Isagi', 'Bachira', 'Chigiri', 'Kunigami', 'Nagi', 'Reo', 'Barou', 'Rin', 'Sae', 'Kaiser', 'Ness', 'Shidou', 'Karasu', 'Otoya', 'Yukimiya', 'Hiori', 'Gagamaru', 'Niko', 'Aryu', 'Tokimitsu', 'Raichi', 'Igaguri', 'Naruhaya', 'Nanase', 'Zantetsu', 'Kurona', 'Kiyora', 'Lorenzo', 'Loki', 'Noa', 'Aiku', 'Sendou', 'Kuon', 'Iemon', 'Imamura', 'Kira', 'Lavinho', 'Snuffy', 'Prince', 'Charles', 'Bunny', 'Ego', 'Anri'];
+const SEM = 'Sem nome';
 // Onde as imagens guardadas ficam: na conta do Claude, ou neste navegador quando o site roda fora dele.
 const comPrazo = (p, t) => Promise.race([p, new Promise(r => setTimeout(() => r(null), t))]);
 const deposito = (async () => {
