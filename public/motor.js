@@ -151,16 +151,16 @@ function escreve(txt, L, [x0, x1, cy, alt, ang], k) { // desenha o texto encaixa
   const base = cy + alt / 2, mx = (x0 + x1) / 2; let x = x0 + off; const pos = []; g.scale(k, k); g.translate(mx, cy); g.rotate(ang * Math.PI / 180); g.translate(0, alt / 2); g.transform(1, 0, Math.tan(L.skew * Math.PI / 180), 1, 0, 0); g.translate(-mx, -base); g.fillStyle = '#fff'; g.font = `1000px "${L.f}"`;
   cs.forEach((q, i) => { if (!q) { x += 260 * sx + L.gap; return; } const lw = (q.b.r - q.b.l) * q.e * sx, y = base + (pal && q.e > 1 ? alt * .143 : 0); g.save(); g.translate(x + lw / 2, y - alt / 2); if (L.giro) g.rotate(L.giro[i % L.giro.length] * Math.PI / 180); g.translate(0, alt / 2); g.scale(sx * q.e, sy * q.e); g.fillText(q.c, -(q.b.l + q.b.r) / 2, 0); g.restore(); pos.push([x, x + lw, y - alt * q.e, y, q.c]); x += lw + L.gap + K(i); });
   if (pal && pos.length) laminas(g, pos, cy);
-  return o;
+  o.pos = pos; return o;
 }
 function laminas(g, pos, cy) { // pontas afiadas e estrelas da letra do Eventos
   const A = pos[0], B = pos[pos.length - 1], reta = /[BDEFHIKLMNPRTUVWXYZÉÊÍÚ]/, ponta = (x, y, s, v, r) => { const p = new Path2D(), i = r ? 12 : 34, j = r ? y + v * -16 : y; p.moveTo(x - s * (i + 26), j); p.lineTo(x - s * 4, j); p.quadraticCurveTo(x + s * 38, j + v * 2, x + s * 84, j + v * (v < 0 ? 12 : 34)); p.quadraticCurveTo(x + s * 30, j - v * 15, x - s * (i), j - v * 18); p.closePath(); g.fill(p); };
   const rA = !reta.test(A[4]), rB = !reta.test(B[4]); ponta(A[0] + (rA ? 34 : 0), A[2], -1, -1, rA); ponta(A[0] + (rA ? 34 : 0), A[3], -1, 1, rA); ponta(B[1] - (rB ? 30 : 0), B[2], 1, -1, rB); ponta(B[1] - (rB ? 30 : 0), B[3], 1, 1, rB);
   for (const [x, l, r] of [[A[0] - 74, 74, 56], [B[1] + 74, 56, 34]]) { const d = 15, p = new Path2D(), u = 60; p.moveTo(x - l, cy); p.quadraticCurveTo(x - d, cy - d * .35, x - d * .62, cy - d * .62); p.quadraticCurveTo(x - d * .35, cy - d, x, cy - u); p.quadraticCurveTo(x + d * .35, cy - d, x + d * .62, cy - d * .62); p.quadraticCurveTo(x + d, cy - d * .35, x + r, cy); p.quadraticCurveTo(x + d, cy + d * .35, x + d * .62, cy + d * .62); p.quadraticCurveTo(x + d * .35, cy + d, x, cy + u); p.quadraticCurveTo(x - d * .35, cy + d, x - d * .62, cy + d * .62); p.quadraticCurveTo(x - d, cy + d * .35, x - l, cy); p.closePath(); p.moveTo(x - 9, cy); p.lineTo(x, cy + 9); p.lineTo(x + 9, cy); p.lineTo(x, cy - 9); p.closePath(); g.fill(p, 'evenodd'); }
 }
-function titulo(g, txt, tipo, cxa, C, k) {
-  if (!txt.trim()) return; const L = LETRAS[tipo]; if (L.alta) txt = txt.toLocaleUpperCase('pt-BR'); if (tipo === 'recortes') return recortes(g, txt, cxa, C, k);
-  const [x0, x1, cy, alt, ang] = cxa, esc = Math.min(1, alt / 170), M = escreve(txt, L, cxa, k), S = silhueta(M, Math.ceil(44 * k)); if (!S) return;
+function titulo(g, txt, tipo, cxa, C, k, letra = tipo) {
+  if (!txt.trim()) return; const L = LETRAS[letra]; if (L.alta) txt = txt.toLocaleUpperCase('pt-BR'); if (letra === 'recortes') return recortes(g, txt, cxa, C, k);
+  const [x0, x1, cy, alt, ang] = cxa, esc = Math.min(1, alt / 170), M = mascara(txt, letra, cxa, k), S = silhueta(M, Math.ceil(44 * k)); if (!S) return;
   const mx = (x0 + x1) / 2, inc = Math.tan(ang * Math.PI / 180), T = reticula(k), lado = C.lado || mix(C.meia || C.face, PRETO, .55), meia = C.meia || C.face, dx = C.dx || 1;
   const poe = (r, cor, ox = 0, oy = 0) => g.drawImage(S.pinta(r * k, cor), S.X + ox * k, S.Y + oy * k), fio = (r, cor, n, ax, ay) => { const c = S.pinta(r * k, cor), p = Math.max(1, Math.round(n * k)); for (let q = p; q > 0; q--) g.drawImage(c, S.X + q * ax, S.Y + q * ay); };
   let engorda = 0, cor;
@@ -210,14 +210,16 @@ function figura(p, s, e, P, k) { // personagem: posição, tinta, contorno e som
 }
 async function monta(s, pessoa, k = 1) {
   if (E[s.estilo].novo) return montaNovo(s, pessoa, k);
-  await fontes; const e = E[s.estilo], P = paleta(s.estilo, s.cores), o = tela2(W * k, H * k), g = cx(o), n = e.mapa(P).length > 3 ? 2 : 1;
+  await prontas(s); const e = E[s.estilo], P = paleta(s.estilo, s.cores), o = tela2(W * k, H * k), g = cx(o), n = e.mapa(P).length > 3 ? 2 : 1;
   if (e.mudo && s.semLeao) { const D = g.createImageData(o.width, o.height), t = reticula(k), c = P.d0.map(v => v * .8); for (let y = 0, j = 0; y < o.height; y++) for (let x = 0; x < o.width; x++, j += 4) { const d = Math.hypot((x / k - 1230) / 760, (y / k - 250) / 430), a = cob(lim(.62 - d * .72, 0, .5), t(x, y), k); for (let i = 0; i < 3; i++) D.data[j + i] = PRETO[i] + (c[i] - PRETO[i]) * a; D.data[j + 3] = 255; } g.putImageData(D, 0, 0); }
   else g.drawImage(await placa(s.estilo, 'f', n, s.cores, k), 0, 0);
-  if (e.hexa) hexagono(g, s.stats, P, k);
+  await itens(g, s, true, k); if (e.hexa) hexagono(g, s.stats, P, k);
   if (pessoa) g.drawImage(figura(pessoa, s, e, P, k), 0, 0);
   if (e.frente) g.drawImage(await placa(s.estilo, 'p', e.frente === 2 || n === 2 ? 2 : 1, s.cores, k), 0, 0);
   if (e.fixo) { g.imageSmoothingQuality = 'high'; g.drawImage(await carrega(`cena/${s.estilo}-x.webp`), 0, 0, o.width, o.height); }
-  const [a, b, c, d, r] = e.cx, tz = s.tit, mw = (b - a) / 2 * tz.z, m = (a + b) / 2 + tz.x; titulo(g, s.texto, s.letra, [m - mw, m + mw, c + tz.y, d * tz.z, r + tz.r], e.tit(P), k);
+  const [a, b, c, d, r] = e.cx, tz = s.tit, mw = (b - a) / 2 * tz.z, m = (a + b) / 2 + tz.x, area = [m - mw, m + mw, c + tz.y, d * tz.z, r + tz.r], C = e.tit(P), pr = hex(s.cores[0]); if (s.corT) { C.face = hex(s.corT); } if (s.corT2) { C.meia = hex(s.corT2); C.lado = mix(C.meia, PRETO, .5); }
+  const ef = s.efeito || 'auto'; if (ef === 'auto' || s.letra === 'recortes') titulo(g, s.texto, LETRAS[s.letra].simples ? (e.letra === 'recortes' ? 'academia' : e.letra) : s.letra, area, C, k, s.letra); else if (s.texto.trim()) acabar(g, mascara(s.texto, s.letra, area, k), ef, { a: C.face, b: C.meia || pr, fundo: mix(pr, NG, .4) }, area[3], k);
+  await itens(g, s, false, k); acabamento(o, s, k);
   if (k >= 1 && s.grao !== false) { const D = g.getImageData(0, 0, o.width, o.height), q = D.data; let z = 1234567; for (let i = 0; i < q.length; i += 4) { z = Math.imul(z, 1664525) + 1013904223 | 0; const v = ((z >>> 24) - 128) * .034; q[i] += v; q[i + 1] += v; q[i + 2] += v; } g.putImageData(D, 0, 0); }
   return o;
 }
